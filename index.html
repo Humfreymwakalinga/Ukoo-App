@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ukoo App</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:20px}
+.box{max-width:600px;margin:auto;background:white;padding:20px;border-radius:16px}
+h1{text-align:center;color:#6a1b9a}
+input,button{width:100%;padding:13px;margin:7px 0;box-sizing:border-box;border-radius:10px;border:1px solid #ccc;font-size:16px}
+button{background:#6a1b9a;color:white;border:0;font-weight:bold}
+.member{background:#f3e5f5;padding:12px;margin:10px 0;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🌳 Ukoo App</h1>
+<input id="name" placeholder="Jina la mwanafamilia">
+<input id="parent" placeholder="Jina la mzazi (kama yupo)">
+<button onclick="addMember()">Ongeza Mwanafamilia</button>
+<div id="list"></div>
+</div>
+<script>
+let members=JSON.parse(localStorage.getItem('ukoo')||'[]');
+function show(){
+document.getElementById('list').innerHTML=members.map(m=>`<div class="member"><b>${m.name}</b>${m.parent?'<br>Mzazi: '+m.parent:''}</div>`).join('');
+}
+function addMember(){
+let name=document.getElementById('name').value.trim();
+let parent=document.getElementById('parent').value.trim();
+if(!name)return alert('Andika jina kwanza');
+members.push({name,parent});
+localStorage.setItem('ukoo',JSON.stringify(members));
+document.getElementById('name').value='';
+document.getElementById('parent').value='';
+show();
+}
+show();
+</script>
+</body>
+</html>
