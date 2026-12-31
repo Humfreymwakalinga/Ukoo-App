@@ -2,41 +2,94 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ukoo App</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:20px}
-.box{max-width:600px;margin:auto;background:white;padding:20px;border-radius:16px}
-h1{text-align:center;color:#6a1b9a}
-input,button{width:100%;padding:13px;margin:7px 0;box-sizing:border-box;border-radius:10px;border:1px solid #ccc;font-size:16px}
-button{background:#6a1b9a;color:white;border:0;font-weight:bold}
-.member{background:#f3e5f5;padding:12px;margin:10px 0;border-radius:10px}
+body{font-family:Arial;background:#f4f6f8;margin:0;padding:15px}
+.box{max-width:700px;margin:auto;background:#fff;padding:18px;border-radius:16px;margin-bottom:15px}
+h1,h2{color:#6a1b9a;text-align:center}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;border-radius:10px;border:1px solid #ccc;font-size:16px}
+button{background:#6a1b9a;color:#fff;border:0;font-weight:bold}
+.card{background:#f3e5f5;padding:12px;margin:8px 0;border-radius:10px}
+ul{list-style:none;padding-left:18px;border-left:2px solid #ce93d8}
+li{margin:8px 0}
 </style>
 </head>
 <body>
+
 <div class="box">
-<h1>🌳 Ukoo App</h1>
-<input id="name" placeholder="Jina la mwanafamilia">
-<input id="parent" placeholder="Jina la mzazi (kama yupo)">
-<button onclick="addMember()">Ongeza Mwanafamilia</button>
-<div id="list"></div>
+<h1 id="jinaUkoo">🌳 Ukoo App</h1>
+<p id="taarifaUkoo" style="text-align:center"></p>
+<h2>Admin: Taarifa za Ukoo</h2>
+<input id="ukooJina" placeholder="Jina la ukoo">
+<input id="ukooAsili" placeholder="Ulikotoka, mfano: Rungwe, Mbeya">
+<textarea id="ukooHistoria" placeholder="Historia ya ukoo"></textarea>
+<input id="ukooSiri" placeholder="Neno la siri la kujiunga">
+<button onclick="hifadhiUkoo()">Hifadhi Ukoo</button>
 </div>
+
+<div class="box">
+<h2>Matawi</h2>
+<input id="tawiJina" placeholder="Jina la tawi, mfano: Nyumba ya Mzee Juma">
+<button onclick="ongezaTawi()">Ongeza Tawi</button>
+<div id="matawi"></div>
+</div>
+
+<div class="box">
+<h2>Ongeza Mtu</h2>
+<input id="mtuJina" placeholder="Majina kamili">
+<select id="mtuJinsia"><option value="">Chagua jinsia</option><option>Mume</option><option>Mke</option></select>
+<input id="mtuKuzaliwa" type="date">
+<input id="mtuSimu" placeholder="Namba ya simu">
+<input id="mtuMakazi" placeholder="Anakoishi">
+<select id="mtuTawi"></select>
+<select id="mtuBaba"></select>
+<select id="mtuMama"></select>
+<button onclick="ongezaMtu()">Ongeza Mtu</button>
+<div id="watu"></div>
+</div>
+
+<div class="box">
+<h2>🌳 Mti wa Ukoo</h2>
+<div id="mti"></div>
+</div>
+
 <script>
-let members=JSON.parse(localStorage.getItem('ukoo')||'[]');
-function show(){
-document.getElementById('list').innerHTML=members.map(m=>`<div class="member"><b>${m.name}</b>${m.parent?'<br>Mzazi: '+m.parent:''}</div>`).join('');
+let data=JSON.parse(localStorage.getItem('ukooApp')||'{"ukoo":{},"matawi":[],"watu":[]}');
+function hifadhi(){localStorage.setItem('ukooApp',JSON.stringify(data));onyesha();}
+function hifadhiUkoo(){
+data.ukoo={jina:ukooJina.value,asili:ukooAsili.value,historia:ukooHistoria.value,siri:ukooSiri.value};
+hifadhi();alert('Ukoo umehifadhiwa');
 }
-function addMember(){
-let name=document.getElementById('name').value.trim();
-let parent=document.getElementById('parent').value.trim();
-if(!name)return alert('Andika jina kwanza');
-members.push({name,parent});
-localStorage.setItem('ukoo',JSON.stringify(members));
-document.getElementById('name').value='';
-document.getElementById('parent').value='';
-show();
+function ongezaTawi(){
+if(!tawiJina.value.trim())return alert('Andika jina la tawi');
+data.matawi.push({id:Date.now(),jina:tawiJina.value.trim()});
+tawiJina.value='';hifadhi();
 }
-show();
+function ongezaMtu(){
+if(!mtuJina.value.trim())return alert('Andika jina la mtu');
+data.watu.push({id:Date.now(),jina:mtuJina.value.trim(),jinsia:mtuJinsia.value,kuzaliwa:mtuKuzaliwa.value,simu:mtuSimu.value,makazi:mtuMakazi.value,tawi_id:mtuTawi.value,baba_id:mtuBaba.value,mama_id:mtuMama.value});
+mtuJina.value='';mtuSimu.value='';mtuMakazi.value='';hifadhi();
+}
+function jinaLa(id){let m=data.watu.find(x=>x.id==id);return m?m.jina:'-';}
+function tawiLa(id){let t=data.matawi.find(x=>x.id==id);return t?t.jina:'-';}
+function choraMti(mtu,njia=[]){
+if(njia.includes(mtu.id))return '';
+let watoto=data.watu.filter(w=>w.baba_id==mtu.id||w.mama_id==mtu.id);
+return `<li><b>${mtu.jina}</b>${watoto.length?'<ul>'+watoto.map(w=>choraMti(w,[...njia,mtu.id])).join('')+'</ul>':''}</li>`;
+}
+function onyesha(){
+jinaUkoo.textContent='🌳 '+(data.ukoo.jina||'Ukoo App');
+taarifaUkoo.textContent=(data.ukoo.asili||'')+(data.ukoo.historia?' | '+data.ukoo.historia:'');
+matawi.innerHTML=data.matawi.map(t=>`<div class="card">${t.jina}</div>`).join('');
+mtuTawi.innerHTML='<option value="">Chagua tawi</option>'+data.matawi.map(t=>`<option value="${t.id}">${t.jina}</option>`).join('');
+mtuBaba.innerHTML='<option value="">Baba yake ni nani?</option>'+data.watu.filter(w=>w.jinsia=='Mume').map(w=>`<option value="${w.id}">${w.jina}</option>`).join('');
+mtuMama.innerHTML='<option value="">Mama yake ni nani?</option>'+data.watu.filter(w=>w.jinsia=='Mke').map(w=>`<option value="${w.id}">${w.jina}</option>`).join('');
+watu.innerHTML=data.watu.map(w=>`<div class="card"><b>${w.jina}</b><br>Tawi: ${tawiLa(w.tawi_id)}<br>Baba: ${jinaLa(w.baba_id)} | Mama: ${jinaLa(w.mama_id)}<br>${w.simu||''} ${w.makazi||''}</div>`).join('');
+let mizizi=data.watu.filter(w=>!w.baba_id&&!w.mama_id);
+mti.innerHTML=mizizi.length?'<ul>'+mizizi.map(m=>choraMti(m)).join('')+'</ul>':'Bado hakuna mtu. Admin aanze kwa kuongeza babu mkuu.';
+}
+onyesha();
 </script>
 </body>
 </html>
