@@ -1,0 +1,17 @@
+name: icon
+on: [push]
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          convert IMG-20270101-WA7293.jpg -resize 192x192 icon-192.png
+          convert IMG-20270101-WA5828.jpg -resize 512x512 icon-512.png
+          git config user.name bot
+          git config user.email bot@bot.com
+          git add icon-192.png icon-512.png
+          git commit -m icons || exit 0
+          git push
