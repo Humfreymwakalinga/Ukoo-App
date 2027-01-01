@@ -662,4 +662,49 @@ alert(anzisha?'Hongera! Ukoo wako umeanzishwa na wewe ni Admini wake. Ingia sasa
 funguaAuth('ingia'); pakia();
 }
 pakia();
+  let majinaWazazi=document.createElement('div');
+majinaWazazi.innerHTML='<input id="jinaBabaMpya" placeholder="Au andika jina la baba kama hayupo kwenye orodha"><input id="jinaMamaMpya" placeholder="Au andika jina la mama kama hayupo kwenye orodha">';
+sajiliMama.after(majinaWazazi);
+async function jisajili(){
+let kama=sajiliKama.value, anzisha=kama=='admini_mkuu';
+if(!sajiliKitambulisho.value.trim())return alert(njiaSajili==='email'?'Andika email yako kwanza.':'Andika namba yako ya simu kwanza.');
+if(sajiliPassword.value.length<6)return alert('Password iwe herufi 6 au zaidi.');
+let emailYaKuingia=kitambulisho(sajiliKitambulisho.value,njiaSajili);
+let {data,error}=await db.auth.signUp({email:emailYaKuingia,password:sajiliPassword.value});
+if(error)return alert(error.message);
+let uid=data.user.id, ukooId=chaguaUkoo.value||null;
+if(anzisha){
+let u=await db.from('ukoo').insert({jina_la_ukoo:jinaUkooMpya.value.trim()}).select().single();
+if(u.error)return alert(u.error.message);
+ukooId=u.data.id;
+}
+let babaId=sajiliBaba.value||null, mamaId=sajiliMama.value||null;
+if(!babaId&&jinaBabaMpya.value.trim()){
+let b=await db.from('watu').insert({hali:'imeidhinishwa',ukoo_id:ukooId,majina_kamili:jinaBabaMpya.value.trim(),jinsia:'Mume'}).select().single();
+if(b.error)return alert(b.error.message);
+babaId=b.data.id;
+}
+if(!mamaId&&jinaMamaMpya.value.trim()){
+let m=await db.from('watu').insert({hali:'imeidhinishwa',ukoo_id:ukooId,majina_kamili:jinaMamaMpya.value.trim(),jinsia:'Mke'}).select().single();
+if(m.error)return alert(m.error.message);
+mamaId=m.data.id;
+}
+let r=await db.from('watu').insert({user_id:uid,
+hali:anzisha?'imeidhinishwa':'inasubiri',
+ukoo_id:ukooId,tawi_id:anzisha?null:(sajiliTawi.value||null),
+majina_kamili:sajiliJina.value,jinsia:sajiliJinsia.value,
+tarehe_ya_kuzaliwa:sajiliKuzaliwa.value,
+namba_ya_simu:njiaSajili==='simu'?sawazishaNamba(sajiliKitambulisho.value):null,
+email_ya_kuingia:emailYaKuingia,baba_id:babaId,mama_id:mamaId});
+if(r.error)return alert(r.error.message);
+if(anzisha){
+let r2=await db.from('waandishi').insert({user_id:uid,tawi_id:null,
+jukumu:'admini_mkuu',hali:'imeidhinishwa',
+jina:sajiliJina.value,email:emailYaKuingia});
+if(r2.error)return alert(r2.error.message);
+}
+alert(anzisha?'Hongera! Ukoo wako umeanzishwa na wewe ni Admini wake. Ingia sasa.':
+'Umesajiliwa. Subiri Admini wa ukoo huo akuidhinishe, kisha ingia.');
+funguaAuth('ingia'); pakia();
+}
 </script></body></html>
