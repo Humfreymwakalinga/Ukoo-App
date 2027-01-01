@@ -540,4 +540,50 @@ alert('Tukio limewekwa');
 tukioKichwa.value=''; tukioMaelezo.value=''; tukioPicha.value=''; pakia();
 }
 pakia();
+  function hatuaSajiliInayofuata(){
+if(hatuaSajili===1&&!sajiliJina.value.trim())return alert('Andika majina yako kamili kwanza.');
+if(hatuaSajili===1&&!sajiliJinsia.value)return alert('Chagua jinsia kwanza.');
+if(hatuaSajili===2&&!tareheSahihi(sajiliKuzaliwa.value))return alert('Weka tarehe yako ya kuzaliwa, ni lazima.');
+hatuaSajili++; onyeshaHatuaSajili();
+}
+async function jisajili(){
+let kama=sajiliKama.value;
+if(!sajiliKitambulisho.value.trim())return alert(njiaSajili==='email'?'Andika email yako kwanza.':'Andika namba yako ya simu kwanza.');
+if(sajiliPassword.value.length<6)return alert('Password iwe herufi 6 au zaidi.');
+if(kama=='admini_mkuu'){
+let {data}=await db.from('waandishi').select('id').eq('jukumu','admini_mkuu');
+if(data&&data.length)return alert('Admini tayari yupo. Chagua mwanachama au mkuu wa tawi.');
+}
+let emailYaKuingia=kitambulisho(sajiliKitambulisho.value,njiaSajili);
+let {data,error}=await db.auth.signUp({email:emailYaKuingia,password:sajiliPassword.value});
+if(error)return alert(error.message);
+let uid=data.user.id;
+let r=await db.from('watu').insert({user_id:uid,
+hali:kama=='admini_mkuu'?'imeidhinishwa':'inasubiri',
+ukoo_id:ukoo?ukoo.id:null,tawi_id:sajiliTawi.value||null,
+majina_kamili:sajiliJina.value,jinsia:sajiliJinsia.value,
+tarehe_ya_kuzaliwa:sajiliKuzaliwa.value,
+namba_ya_simu:njiaSajili==='simu'?sawazishaNamba(sajiliKitambulisho.value):null,
+email_ya_kuingia:emailYaKuingia,
+baba_id:sajiliBaba.value||null,mama_id:sajiliMama.value||null});
+if(r.error)return alert(r.error.message);
+if(kama!=='mwanachama'){
+let r2=await db.from('waandishi').insert({user_id:uid,
+tawi_id:sajiliTawi.value||null,jukumu:kama,
+hali:kama=='admini_mkuu'?'imeidhinishwa':'inasubiri',
+jina:sajiliJina.value,email:emailYaKuingia});
+if(r2.error)return alert(r2.error.message);
+}
+alert(kama=='admini_mkuu'?'Umesajiliwa kama Admini. Ingia sasa.':
+'Umesajiliwa. Subiri kuidhinishwa, kisha ingia.');
+funguaAuth('ingia'); pakia();
+  }
+  let dirishaUjumbe=document.createElement('div');
+dirishaUjumbe.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;padding:20px';
+dirishaUjumbe.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px;max-width:380px;width:100%;text-align:center"><div style="font-size:20px;font-weight:bold;color:#6a1b9a">🌳 Ukoo</div><p id="ujumbeMaandishi" style="font-size:16px;line-height:1.5"></p><button onclick="this.closest(\'div\').parentElement.style.display=\'none\'">Sawa</button></div>';
+document.body.appendChild(dirishaUjumbe);
+window.alert=function(ujumbe){
+document.getElementById('ujumbeMaandishi').textContent=ujumbe;
+dirishaUjumbe.style.display='flex';
+};
 </script></body></html>
