@@ -586,4 +586,80 @@ window.alert=function(ujumbe){
 document.getElementById('ujumbeMaandishi').textContent=ujumbe;
 dirishaUjumbe.style.display='flex';
 };
+  let ukooYote=[],matawiYote=[],watuYote=[],arifaYote=[],matukioYote=[];
+sajiliKama.innerHTML='<option value="admini_mkuu">🌳 Anzisha ukoo wangu</option><option value="mwanachama">👥 Jiunge na ukoo uliopo</option>';
+let sehemuUkoo=document.createElement('div');
+sehemuUkoo.innerHTML='<input id="jinaUkooMpya" placeholder="Jina la ukoo wako, mfano Ukoo wa Mwakalinga"><select id="chaguaUkoo"></select>';
+sajiliKama.after(sehemuUkoo);
+function badiliAinaSajili(){
+let anzisha=sajiliKama.value=='admini_mkuu';
+jinaUkooMpya.style.display=anzisha?'':'none';
+chaguaUkoo.style.display=anzisha?'none':'';
+}
+sajiliKama.onchange=badiliAinaSajili;
+chaguaUkoo.onchange=function(){pakia();};
+async function pakia(){
+let a=await db.from('ukoo').select('*').order('id'); ukooYote=a.data||[];
+let b=await db.from('matawi').select('*').order('id'); matawiYote=b.data||[];
+let c=await db.from('watu').select('*').order('id'); watuYote=c.data||[]; watuData=watuYote;
+let d=await db.from('waandishi').select('*').order('id'); waandishiData=d.data||[];
+let e=await db.from('arifa').select('*').order('id',{ascending:false}); arifaYote=e.data||[];
+let f=await db.from('matukio').select('*').order('created_at',{ascending:false}); matukioYote=f.data||[];
+await angaliaUser();
+if(mimi&&!mimi.ukoo_id&&jukumu=='admini_mkuu'&&ukooYote.length){
+mimi.ukoo_id=ukooYote[0].id;
+await db.from('watu').update({ukoo_id:mimi.ukoo_id}).eq('id',mimi.id);
+}
+let ukooId=mimi?mimi.ukoo_id:(chaguaUkoo.value||null);
+ukoo=ukooYote.find(x=>x.id==ukooId)||null;
+chaguaUkoo.innerHTML='<option value="">Chagua ukoo unaojiunga nao</option>'+ukooYote.map(u=>'<option value="'+u.id+'">'+u.jina_la_ukoo+'</option>').join('');
+chaguaUkoo.value=ukooId||'';
+matawiData=ukooId?matawiYote.filter(t=>t.ukoo_id==ukooId||!t.ukoo_id):[];
+watuData=ukooId?watuYote.filter(m=>m.ukoo_id==ukooId||!m.ukoo_id):[];
+matukioData=ukooId?matukioYote.filter(t=>t.ukoo_id==ukooId||!t.ukoo_id):[];
+arifaData=arifaYote.filter(x=>matawiData.some(t=>t.id==x.tawi_id)||(user&&x.user_id==user.id));
+badiliAinaSajili(); onyesha();
+    }
+  function hatuaSajiliInayofuata(){
+if(hatuaSajili===0&&sajiliKama.value=='admini_mkuu'&&!jinaUkooMpya.value.trim())return alert('Andika jina la ukoo wako kwanza.');
+if(hatuaSajili===0&&sajiliKama.value=='mwanachama'&&!chaguaUkoo.value)return alert('Chagua ukoo unaojiunga nao kwanza.');
+if(hatuaSajili===1&&!sajiliJina.value.trim())return alert('Andika majina yako kamili kwanza.');
+if(hatuaSajili===1&&!sajiliJinsia.value)return alert('Chagua jinsia kwanza.');
+if(hatuaSajili===2&&!tareheSahihi(sajiliKuzaliwa.value))return alert('Weka tarehe yako ya kuzaliwa, ni lazima.');
+hatuaSajili++; onyeshaHatuaSajili();
+}
+async function jisajili(){
+let kama=sajiliKama.value, anzisha=kama=='admini_mkuu';
+if(!sajiliKitambulisho.value.trim())return alert(njiaSajili==='email'?'Andika email yako kwanza.':'Andika namba yako ya simu kwanza.');
+if(sajiliPassword.value.length<6)return alert('Password iwe herufi 6 au zaidi.');
+let emailYaKuingia=kitambulisho(sajiliKitambulisho.value,njiaSajili);
+let {data,error}=await db.auth.signUp({email:emailYaKuingia,password:sajiliPassword.value});
+if(error)return alert(error.message);
+let uid=data.user.id, ukooId=chaguaUkoo.value||null;
+if(anzisha){
+let u=await db.from('ukoo').insert({jina_la_ukoo:jinaUkooMpya.value.trim()}).select().single();
+if(u.error)return alert(u.error.message);
+ukooId=u.data.id;
+}
+let r=await db.from('watu').insert({user_id:uid,
+hali:anzisha?'imeidhinishwa':'inasubiri',
+ukoo_id:ukooId,tawi_id:anzisha?null:(sajiliTawi.value||null),
+majina_kamili:sajiliJina.value,jinsia:sajiliJinsia.value,
+tarehe_ya_kuzaliwa:sajiliKuzaliwa.value,
+namba_ya_simu:njiaSajili==='simu'?sawazishaNamba(sajiliKitambulisho.value):null,
+email_ya_kuingia:emailYaKuingia,
+baba_id:anzisha?null:(sajiliBaba.value||null),
+mama_id:anzisha?null:(sajiliMama.value||null)});
+if(r.error)return alert(r.error.message);
+if(anzisha){
+let r2=await db.from('waandishi').insert({user_id:uid,tawi_id:null,
+jukumu:'admini_mkuu',hali:'imeidhinishwa',
+jina:sajiliJina.value,email:emailYaKuingia});
+if(r2.error)return alert(r2.error.message);
+}
+alert(anzisha?'Hongera! Ukoo wako umeanzishwa na wewe ni Admini wake. Ingia sasa.':
+'Umesajiliwa. Subiri Admini wa ukoo huo akuidhinishe, kisha ingia.');
+funguaAuth('ingia'); pakia();
+}
+pakia();
 </script></body></html>
