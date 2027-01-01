@@ -707,4 +707,131 @@ alert(anzisha?'Hongera! Ukoo wako umeanzishwa na wewe ni Admini wake. Ingia sasa
 'Umesajiliwa. Subiri Admini wa ukoo huo akuidhinishe, kisha ingia.');
 funguaAuth('ingia'); pakia();
 }
+  let mtindoMti=document.createElement('style');
+mtindoMti.textContent='#mti{overflow-x:auto;padding:10px 0}.familia{text-align:center}.wenzi{display:flex;justify-content:center;align-items:center;gap:6px}.mtuSanduku{background:#f3e5f5;border:2px solid #ce93d8;border-radius:12px;padding:8px 10px;font-weight:bold;white-space:nowrap}.mtuSanduku small{display:block;font-weight:normal;color:#666}.unganisho{width:2px;height:18px;background:#ce93d8;margin:auto}.watoto{display:flex;justify-content:center;gap:18px;border-top:2px solid #ce93d8;padding-top:16px}';
+document.head.appendChild(mtindoMti);
+function sandukuMtu(m){
+return '<div class="mtuSanduku">'+(m.jinsia=='Mke'?'👩':'👨')+' '+m.majina_kamili+(m.tarehe_ya_kuzaliwa?'<small>miaka '+umri(m.tarehe_ya_kuzaliwa).replace(', miaka ','')+'</small>':'')+'</div>';
+}
+function familiaYa(m,kina){
+if(kina>10)return sandukuMtu(m);
+let watotoWote=watotoWa(m);
+let wenzi=[...new Set(watotoWote.map(w=>w.baba_id==m.id?w.mama_id:w.baba_id).filter(id=>id&&id!=m.id))];
+if(!wenzi.length)wenzi=[null];
+return wenzi.map((mwenzaId,namba)=>{
+let mwenza=mwenzaId?watuData.find(x=>x.id==mwenzaId):null;
+let watoto=watotoWote.filter(w=>{
+let mwingine=w.baba_id==m.id?w.mama_id:w.baba_id;
+return mwingine==mwenzaId||(!mwingine&&namba===0);
+});
+return '<div class="familia"><div class="wenzi">'+sandukuMtu(m)+(mwenza?'<span>❤️</span>'+sandukuMtu(mwenza):'')+'</div>'+
+(watoto.length?'<div class="unganisho"></div><div class="watoto">'+watoto.map(w=>watotoWa(w).length?familiaYa(w,kina+1):'<div class="familia">'+sandukuMtu(w)+'</div>').join('')+'</div>':'')+'</div>';
+}).join('');
+}
+function onyeshaMti(){
+let waliopo=watuData.filter(m=>m.hali=='imeidhinishwa');
+let mizizi=waliopo.filter(m=>!waliopo.some(x=>x.id==m.baba_id)&&!waliopo.some(x=>x.id==m.mama_id));
+let walioonyeshwa=new Set();
+let html='';
+mizizi.forEach(m=>{
+if(walioonyeshwa.has(m.id))return;
+walioonyeshwa.add(m.id);
+watotoWa(m).forEach(w=>{let mwenza=w.baba_id==m.id?w.mama_id:w.baba_id;if(mwenza)walioonyeshwa.add(mwenza);});
+html+=familiaYa(m,0)+'<div style="height:24px"></div>';
+});
+mti.innerHTML=html||'Bado hakuna watu.';
+}
+pakia();
+  let sandukuWazee=document.createElement('div');
+sandukuWazee.className='box ficha'; sandukuWazee.id='sandukuWazee';
+sandukuWazee.innerHTML='<h2>👴👵 Anza na Babu na Bibi</h2>'+
+'<p style="text-align:center;color:#555">Waingize wazee wa kwanza wa ukoo, ndipo watajitokeza juu ya mti.</p>'+
+'<input id="babuJina" placeholder="Majina kamili ya babu">'+
+'<label>Tarehe ya kuzaliwa ya babu</label><input id="babuKuzaliwa" type="date">'+
+'<input id="bibiJina" placeholder="Majina kamili ya bibi">'+
+'<label>Tarehe ya kuzaliwa ya bibi</label><input id="bibiKuzaliwa" type="date">'+
+'<p><b>Hawa ni wazazi wa nani?</b></p><select id="mtotoWaWazee"></select>'+
+'<button onclick="hifadhiWazee()">Hifadhi Babu na Bibi</button>';
+document.getElementById('ukurasa-nyumbani').prepend(sandukuWazee);
+let onyeshaYaAwali=onyesha;
+onyesha=function(){
+onyeshaYaAwali();
+sandukuWazee.classList.toggle('ficha',!(jukumu=='admini_mkuu'||jukumu=='mwandishi'));
+let thamani=mtotoWaWazee.value;
+mtotoWaWazee.innerHTML='<option value="">Chagua mtoto wao</option>'+
+watuData.filter(m=>m.hali=='imeidhinishwa').map(m=>'<option value="'+m.id+'">'+m.majina_kamili+'</option>').join('');
+mtotoWaWazee.value=thamani;
+};
+async function hifadhiWazee(){
+if(!babuJina.value.trim()&&!bibiJina.value.trim())return alert('Andika jina la babu au bibi kwanza.');
+let babaId=null,mamaId=null;
+if(babuJina.value.trim()){
+let b=await db.from('watu').insert({hali:'imeidhinishwa',ukoo_id:ukoo?ukoo.id:null,
+majina_kamili:babuJina.value.trim(),jinsia:'Mume',
+tarehe_ya_kuzaliwa:babuKuzaliwa.value||null}).select().single();
+if(b.error)return alert(b.error.message);
+babaId=b.data.id;
+}
+if(bibiJina.value.trim()){
+let m=await db.from('watu').insert({hali:'imeidhinishwa',ukoo_id:ukoo?ukoo.id:null,
+majina_kamili:bibiJina.value.trim(),jinsia:'Mke',
+tarehe_ya_kuzaliwa:bibiKuzaliwa.value||null}).select().single();
+if(m.error)return alert(m.error.message);
+mamaId=m.data.id;
+}
+if(mtotoWaWazee.value){
+let badilisha={};
+if(babaId)badilisha.baba_id=babaId;
+if(mamaId)badilisha.mama_id=mamaId;
+let r=await db.from('watu').update(badilisha).eq('id',mtotoWaWazee.value);
+if(r.error)return alert(r.error.message);
+}
+alert('Babu na bibi wamehifadhiwa. Fungua Mti uwaone juu.');
+babuJina.value=''; bibiJina.value=''; pakia();
+}
+pakia();
+  let sehemuWatotoWazee=document.createElement('div');
+sehemuWatotoWazee.innerHTML='<hr><h2>👨‍👩‍👧‍👦 Watoto Wengine wa Babu na Bibi</h2>'+
+'<p><b>Chagua babu na bibi wao</b></p>'+
+'<select id="babuChaguo"></select><select id="bibiChaguo"></select>'+
+'<p><b>Kama mtoto tayari yupo kwenye app, mchague hapa</b></p>'+
+'<select id="mtotoAliyepo"></select>'+
+'<p><b>Au kama hayupo, andika majina yake</b></p>'+
+'<input id="mtotoMpyaJina" placeholder="Majina kamili ya mtoto">'+
+'<select id="mtotoMpyaJinsia"><option value="">Chagua jinsia</option><option>Mume</option><option>Mke</option></select>'+
+'<label>Tarehe ya kuzaliwa</label><input id="mtotoMpyaKuzaliwa" type="date">'+
+'<button onclick="unganishaMtotoWaWazee()">Unganisha kwa Babu na Bibi</button>';
+sandukuWazee.appendChild(sehemuWatotoWazee);
+let onyeshaKablaYaWatoto=onyesha;
+onyesha=function(){
+onyeshaKablaYaWatoto();
+let b=babuChaguo.value, m=bibiChaguo.value, t=mtotoAliyepo.value;
+babuChaguo.innerHTML='<option value="">Chagua babu</option>'+watuData.filter(x=>x.hali=='imeidhinishwa'&&x.jinsia=='Mume').map(x=>'<option value="'+x.id+'">'+x.majina_kamili+'</option>').join('');
+bibiChaguo.innerHTML='<option value="">Chagua bibi</option>'+watuData.filter(x=>x.hali=='imeidhinishwa'&&x.jinsia=='Mke').map(x=>'<option value="'+x.id+'">'+x.majina_kamili+'</option>').join('');
+mtotoAliyepo.innerHTML='<option value="">Mtoto hayupo, nitaandika jina lake chini</option>'+watuData.filter(x=>x.hali=='imeidhinishwa').map(x=>'<option value="'+x.id+'">'+x.majina_kamili+'</option>').join('');
+babuChaguo.value=b; bibiChaguo.value=m; mtotoAliyepo.value=t;
+};
+async function unganishaMtotoWaWazee(){
+if(!babuChaguo.value&&!bibiChaguo.value)return alert('Chagua babu au bibi kwanza.');
+if(mtotoAliyepo.value){
+let badilisha={};
+if(babuChaguo.value)badilisha.baba_id=babuChaguo.value;
+if(bibiChaguo.value)badilisha.mama_id=bibiChaguo.value;
+let r=await db.from('watu').update(badilisha).eq('id',mtotoAliyepo.value);
+if(r.error)return alert(r.error.message);
+alert('Mtoto ameunganishwa kwa babu na bibi. Fungua Mti uone.');
+}else{
+if(!mtotoMpyaJina.value.trim())return alert('Chagua mtoto aliyepo au andika majina ya mtoto mpya.');
+if(!mtotoMpyaJinsia.value)return alert('Chagua jinsia ya mtoto kwanza.');
+let r=await db.from('watu').insert({hali:'imeidhinishwa',ukoo_id:ukoo?ukoo.id:null,
+majina_kamili:mtotoMpyaJina.value.trim(),jinsia:mtotoMpyaJinsia.value,
+tarehe_ya_kuzaliwa:mtotoMpyaKuzaliwa.value||null,
+baba_id:babuChaguo.value||null,mama_id:bibiChaguo.value||null});
+if(r.error)return alert(r.error.message);
+alert('Mtoto ameongezwa chini ya babu na bibi. Fungua Mti uone.');
+mtotoMpyaJina.value='';
+}
+pakia();
+}
+pakia();
 </script></body></html>
