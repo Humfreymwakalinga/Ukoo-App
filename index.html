@@ -909,4 +909,62 @@ alert('Taarifa zimerekebishwa. Fungua Mti uone umri.');
 pakia();
 }
 pakia();
+  let funguaWazeeKwaMkono=false;
+let vipandeVyaWazee=[];
+for(let kipande of sandukuWazee.childNodes){
+if(kipande===sehemuWatotoWazee)break;
+vipandeVyaWazee.push(kipande);
+}
+let ujumbeWazee=document.createElement('div');
+ujumbeWazee.className='ficha';
+ujumbeWazee.innerHTML='<h2>✅ Babu na Bibi Tayari Wapo</h2>'+
+'<p style="text-align:center;color:#555">Wazee wa kwanza wa ukoo wameshaingizwa na wapo juu ya mti.</p>'+
+'<button onclick="funguaWazeeKwaMkono=true;onyesha()">Ongeza Wazee Wengine</button>';
+sandukuWazee.prepend(ujumbeWazee);
+let onyeshaKablaYaKufunga=onyesha;
+onyesha=function(){
+onyeshaKablaYaKufunga();
+let wazeeWapo=watuData.some(m=>m.hali=='imeidhinishwa'&&!m.baba_id&&!m.mama_id&&
+watotoWa(m).some(w=>watotoWa(w).length>0));
+let funga=wazeeWapo&&!funguaWazeeKwaMkono;
+ujumbeWazee.classList.toggle('ficha',!funga);
+vipandeVyaWazee.forEach(k=>{if(k.style)k.style.display=funga?'none':'';});
+};
+let kitufeTafuta=document.createElement('button');
+kitufeTafuta.textContent='🔍';
+kitufeTafuta.style.cssText='position:fixed;right:16px;bottom:86px;width:56px;height:56px;border-radius:50%;font-size:24px;z-index:99;box-shadow:0 4px 12px rgba(0,0,0,.3)';
+kitufeTafuta.onclick=()=>{paneliTafuta.classList.remove('ficha');nenoTafuta.focus();tafutaMtu();};
+document.body.appendChild(kitufeTafuta);
+let paneliTafuta=document.createElement('div');
+paneliTafuta.className='ficha';
+paneliTafuta.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;padding:16px';
+paneliTafuta.innerHTML='<div class="box" style="max-height:85vh;overflow-y:auto">'+
+'<h2>🔍 Tafuta Mtu</h2>'+
+'<input id="nenoTafuta" placeholder="Andika jina la mtu..." oninput="tafutaMtu()">'+
+'<div id="matokeoTafuta"></div>'+
+'<button onclick="paneliTafuta.classList.add(\'ficha\')">Funga</button></div>';
+document.body.appendChild(paneliTafuta);
+function tafutaMtu(){
+let neno=nenoTafuta.value.trim().toLowerCase();
+let walioPatikana=watuData.filter(m=>m.hali=='imeidhinishwa'&&
+(!neno||m.majina_kamili.toLowerCase().includes(neno)));
+matokeoTafuta.innerHTML=walioPatikana.length?walioPatikana.map(m=>
+'<button style="background:#f3e5f5;color:#333;text-align:left" onclick="onyeshaMtu(\''+m.id+'\')">'+
+(m.jinsia=='Mke'?'👩':'👨')+' '+m.majina_kamili+
+(m.tarehe_ya_kuzaliwa?' • '+umri(m.tarehe_ya_kuzaliwa):'')+'</button>').join('')
+:'<p style="text-align:center">Hakuna mtu aliyepatikana.</p>';
+}
+function onyeshaMtu(id){
+let m=watuData.find(x=>x.id==id);
+if(!m)return;
+let baba=watuData.find(x=>x.id==m.baba_id);
+let mama=watuData.find(x=>x.id==m.mama_id);
+alert(m.majina_kamili+
+(m.tarehe_ya_kuzaliwa?'\n'+umri(m.tarehe_ya_kuzaliwa):'')+
+(baba?'\nBaba: '+baba.majina_kamili:'')+
+(mama?'\nMama: '+mama.majina_kamili:'')+
+(m.makazi?'\nMakazi: '+m.makazi:'')+
+(m.kazi?'\nKazi: '+m.kazi:''));
+}
+pakia();
 </script></body></html>
