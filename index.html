@@ -14,10 +14,10 @@ input,select,textarea,button{width:100%;padding:12px;margin:6px 0;box-sizing:bor
 button{background:#6a1b9a;color:#fff;border:0;font-weight:bold;cursor:pointer}
 button.pili{background:#eee;color:#6a1b9a}
 button.google{background:#fff;color:#222;border:1px solid #ccc}
+button.imechaguliwa{background:#6a1b9a;color:#fff}
 .card{background:#f3e5f5;padding:12px;margin:8px 0;border-radius:10px}
 ul{list-style:none;padding-left:18px;border-left:2px solid #ce93d8}
 .ficha{display:none!important}
-/* Utangulizi */
 #utambulisho{position:fixed;inset:0;background:#fff;z-index:99;overflow-y:auto;padding:24px 20px;text-align:center}
 .logo{font-size:28px;font-weight:bold;color:#6a1b9a}
 .ukurasa{display:none;max-width:430px;margin:30px auto}
@@ -37,52 +37,45 @@ ul{list-style:none;padding-left:18px;border-left:2px solid #ce93d8}
 #ukurasaMasharti a{color:#1565c0}
 </style></head><body>
 
-<!-- HATUA ZA UTANGULIZI -->
 <div id="utambulisho">
 <div class="logo">🌳 Ukoo App</div>
 
 <div id="kurasa">
 <div class="ukurasa inaonekana"><div class="pichaKubwa">🌳</div>
 <h1>Mti wa ukoo wako</h1><p>Waone babu, bibi, watoto na wajukuu wote mahali pamoja.</p></div>
-
 <div class="ukurasa"><div class="pichaKubwa">🏠</div>
 <h1>Matawi ya ukoo</h1><p>Jua kila nyumba ya ukoo, kiongozi wake na wanachama wake.</p></div>
-
 <div class="ukurasa"><div class="pichaKubwa">📸</div>
 <h1>Matukio na picha</h1><p>Hifadhi picha za harusi, mikutano na kumbukumbu za wazee milele.</p></div>
-
 <div class="ukurasa"><div class="pichaKubwa">🧭</div>
 <h1>Gundua asili ya ukoo wako na uwajue ndugu zako</h1>
 <p>Jua ukoo ulikotoka, matawi yake, na uhusiano wako na kila mwanaukoo.</p></div>
-
 <div class="vidoti" id="vidoti"></div>
 <button class="kitufeKikubwa" id="kitufeEndelea" onclick="ukurasaUnaofuata()">Endelea</button>
-<button class="kiungo" onclick="onyeshaChaguo('ingia')">Tayari ni mwanachama? Ingia</button>
+<button class="kiungo" onclick="onyeshaChaguo()">Tayari ni mwanachama? Ingia</button>
 </div>
 
-<!-- KUCHAGUA KUINGIA -->
 <div id="chaguo" class="ficha">
 <div class="ukurasa inaonekana">
 <h1>Gundua<br>asili ya ukoo wako<br>na ndugu zako</h1>
 <button class="google kitufeKikubwa" onclick="ingiaGoogle()">G &nbsp; Endelea na Google</button>
 <div class="au">Au</div>
-<button class="kitufeKikubwa" onclick="funguaAuth('sajili')">Jisajili kwa email</button>
+<button class="kitufeKikubwa" onclick="funguaAuth('sajili')">Jisajili</button>
 <button class="kiungo" onclick="funguaAuth('ingia')">Tayari ni mwanachama? Ingia</button>
 <p class="masharti">Kwa kubonyeza Endelea au Jisajili, nakubali
 <a href="#" onclick="onyeshaMasharti();return false">Masharti ya Huduma</a> na
 <a href="#" onclick="onyeshaMasharti();return false">Sera ya Faragha</a></p>
 </div></div>
 
-<!-- MASHARTI NA SERA -->
 <div id="ukurasaMasharti" class="ficha">
-<button class="pili" onclick="rudiChaguo()">← Rudi</button>
+<button class="pili" onclick="onyeshaChaguo()">← Rudi</button>
 <h1>Sera ya Faragha</h1>
 <p><a href="#sehemu1">1. Taarifa tunazokusanya</a></p>
 <p><a href="#sehemu2">2. Tunazitumiaje</a></p>
 <p><a href="#sehemu3">3. Nani anaweza kuziona</a></p>
 <p><a href="#sehemu4">4. Kufuta akaunti yako</a></p>
 <h2 id="sehemu1">1. Taarifa tunazokusanya</h2>
-<p>Jina, email, namba ya simu, picha, tawi lako, na tarehe ya kuzaliwa ukiichagua kuiweka.</p>
+<p>Jina, email au namba ya simu, picha, tawi lako, na tarehe ya kuzaliwa ukiichagua kuiweka.</p>
 <h2 id="sehemu2">2. Tunazitumiaje</h2>
 <p>Kuonyesha mti wa ukoo na kurahisisha mawasiliano kati ya ndugu.</p>
 <h2 id="sehemu3">3. Nani anaweza kuziona</h2>
@@ -99,26 +92,56 @@ ul{list-style:none;padding-left:18px;border-left:2px solid #ce93d8}
 <div class="box" id="sandukuAuth">
 <div id="sehemuIngia">
 <h2>Ingia</h2>
-<input id="ingiaEmail" type="email" placeholder="Email">
+<p style="text-align:center;color:#555">Unataka kuingia kwa njia gani?</p>
+<button class="pili imechaguliwa" id="njiaIngiaEmail" onclick="chaguaNjiaIngia('email')">Email</button>
+<button class="pili" id="njiaIngiaSimu" onclick="chaguaNjiaIngia('simu')">Namba ya simu</button>
+<input id="ingiaKitambulisho" type="email" placeholder="Email">
 <input id="ingiaPassword" type="password" placeholder="Password">
 <button onclick="ingia()">Ingia</button>
 <button class="pili" onclick="funguaAuth('sajili')">Sina akaunti, jisajili</button>
 </div>
+
 <div id="sehemuSajili" class="ficha">
 <h2>Jisajili</h2>
-<select id="sajiliKama" onchange="badiliSajili()">
+<p id="hatuaNamba" style="text-align:center;color:#888"></p>
+
+<div class="hatuaSajili">
+<p><b>Unataka kuwa nani?</b></p>
+<select id="sajiliKama">
 <option value="mwanachama">Mwanachama</option>
-<option value="mwandishi">Mwandishi wa tawi</option>
-<option value="admini_mkuu">Admini mkuu</option>
-</select>
+<option value="mwandishi">Mkuu wa tawi</option>
+<option value="admini_mkuu">Admini</option>
+</select></div>
+
+<div class="hatuaSajili ficha">
+<p><b>Majina yako kamili ni yapi?</b></p>
 <input id="sajiliJina" placeholder="Majina kamili">
 <select id="sajiliJinsia"><option value="">Chagua jinsia</option><option>Mume</option><option>Mke</option></select>
+</div>
+
+<div class="hatuaSajili ficha">
+<p><b>Uko tawi gani?</b></p>
 <select id="sajiliTawi"></select>
+</div>
+
+<div class="hatuaSajili ficha">
+<p><b>Wazazi wako ni nani?</b></p>
 <select id="sajiliBaba"></select>
 <select id="sajiliMama"></select>
-<input id="sajiliEmail" type="email" placeholder="Email">
+<p style="color:#888;font-size:14px">Kama hawapo kwenye orodha, acha kama ilivyo uendelee.</p>
+</div>
+
+<div class="hatuaSajili ficha">
+<p><b>Unataka kuingia kwa njia gani?</b></p>
+<button class="pili imechaguliwa" id="njiaSajiliEmail" onclick="chaguaNjiaSajili('email')">Email</button>
+<button class="pili" id="njiaSajiliSimu" onclick="chaguaNjiaSajili('simu')">Namba ya simu</button>
+<input id="sajiliKitambulisho" type="email" placeholder="Email">
 <input id="sajiliPassword" type="password" placeholder="Password (herufi 6 au zaidi)">
 <button onclick="jisajili()">Jisajili</button>
+</div>
+
+<button id="kitufeEndeleaSajili" onclick="hatuaSajiliInayofuata()">Endelea</button>
+<button class="pili" id="kitufeRudiSajili" onclick="hatuaSajiliIliyopita()">Rudi nyuma</button>
 <button class="pili" onclick="funguaAuth('ingia')">Tayari nina akaunti, ingia</button>
 </div>
 </div>
@@ -170,12 +193,14 @@ const db=supabase.createClient(
 );
 let ukoo=null,matawiData=[],watuData=[],waandishiData=[];
 let user=null,jukumu=null,tawiLangu=null;
-let ukurasaWaSasa=0, amechagua=false;
+let ukurasaWaSasa=0,amechagua=false,hatuaSajili=0;
+let njiaIngia='email',njiaSajili='email';
+
 const kurasaZote=document.querySelectorAll('#kurasa .ukurasa');
 kurasaZote.forEach((_,n)=>vidoti.innerHTML+='<span class="kidoti'+(n?'':' kimewashwa')+'"></span>');
 
 function ukurasaUnaofuata(){
-if(ukurasaWaSasa===kurasaZote.length-1)return onyeshaChaguo('sajili');
+if(ukurasaWaSasa===kurasaZote.length-1)return onyeshaChaguo();
 kurasaZote[ukurasaWaSasa].classList.remove('inaonekana');
 ukurasaWaSasa++;
 kurasaZote[ukurasaWaSasa].classList.add('inaonekana');
@@ -184,18 +209,53 @@ if(ukurasaWaSasa===kurasaZote.length-1)kitufeEndelea.textContent='Jisajili bure'
 }
 function onyeshaChaguo(){kurasa.classList.add('ficha');ukurasaMasharti.classList.add('ficha');chaguo.classList.remove('ficha');}
 function onyeshaMasharti(){chaguo.classList.add('ficha');ukurasaMasharti.classList.remove('ficha');}
-function rudiChaguo(){onyeshaChaguo();}
 function funguaAuth(aina){
 amechagua=true;
 utambulisho.classList.add('ficha');
 sehemuIngia.classList.toggle('ficha',aina!=='ingia');
 sehemuSajili.classList.toggle('ficha',aina!=='sajili');
+if(aina==='sajili'){hatuaSajili=0;onyeshaHatuaSajili();}
 }
 async function ingiaGoogle(){
-let {error}=await db.auth.signInWithOAuth({provider:'google',
-options:{redirectTo:location.href}});
-if(error)alert('Google bado haijawashwa Supabase: '+error.message);
+let {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
+if(error)alert('Google bado haijaunganishwa. Tumia email au namba ya simu kwa sasa.');
 }
+
+function chaguaNjiaIngia(n){
+njiaIngia=n;
+njiaIngiaEmail.classList.toggle('imechaguliwa',n==='email');
+njiaIngiaSimu.classList.toggle('imechaguliwa',n==='simu');
+ingiaKitambulisho.placeholder=n==='email'?'Email':'Namba ya simu, mfano 07XX XXX XXX';
+ingiaKitambulisho.type=n==='email'?'email':'tel';
+}
+function chaguaNjiaSajili(n){
+njiaSajili=n;
+njiaSajiliEmail.classList.toggle('imechaguliwa',n==='email');
+njiaSajiliSimu.classList.toggle('imechaguliwa',n==='simu');
+sajiliKitambulisho.placeholder=n==='email'?'Email':'Namba ya simu, mfano 07XX XXX XXX';
+sajiliKitambulisho.type=n==='email'?'email':'tel';
+}
+function kitambulisho(thamani,njia){
+if(njia==='email')return thamani.trim().toLowerCase();
+let namba=thamani.replace(/[^0-9]/g,'');
+if(namba.startsWith('0'))namba='255'+namba.slice(1);
+return namba+'@ukoo.app';
+}
+
+function onyeshaHatuaSajili(){
+let zote=document.querySelectorAll('.hatuaSajili');
+zote.forEach((h,n)=>h.classList.toggle('ficha',n!==hatuaSajili));
+hatuaNamba.textContent='Hatua '+(hatuaSajili+1)+' kati ya '+zote.length;
+kitufeEndeleaSajili.style.display=hatuaSajili===zote.length-1?'none':'';
+kitufeRudiSajili.style.display=hatuaSajili===0?'none':'';
+}
+function hatuaSajiliInayofuata(){
+if(hatuaSajili===1&&!sajiliJina.value.trim())return alert('Andika majina yako kamili kwanza.');
+if(hatuaSajili===1&&!sajiliJinsia.value)return alert('Chagua jinsia kwanza.');
+if(hatuaSajili===2&&!sajiliTawi.value)return alert('Chagua tawi lako kwanza.');
+hatuaSajili++; onyeshaHatuaSajili();
+}
+function hatuaSajiliIliyopita(){hatuaSajili--; onyeshaHatuaSajili();}
 
 async function pakia(){
 let a=await db.from('ukoo').select('*').order('id',{ascending:false}).limit(1);
@@ -217,44 +277,41 @@ jukumu=w.jukumu; tawiLangu=w.tawi_id; return;
 let m=watuData.find(x=>x.user_id==user.id);
 if(m&&m.hali=='imeidhinishwa'){jukumu='mwanachama'; tawiLangu=m.tawi_id;}
 }
-function badiliSajili(){
-let k=sajiliKama.value;
-sajiliJinsia.style.display=k=='mwanachama'?'':'none';
-sajiliBaba.style.display=k=='mwanachama'?'':'none';
-sajiliMama.style.display=k=='mwanachama'?'':'none';
-sajiliTawi.style.display=k=='admini_mkuu'?'none':'';
-}
 async function jisajili(){
 let kama=sajiliKama.value;
+if(!sajiliKitambulisho.value.trim())return alert(njiaSajili==='email'?'Andika email yako kwanza.':'Andika namba yako ya simu kwanza.');
+if(sajiliPassword.value.length<6)return alert('Password iwe herufi 6 au zaidi.');
 if(kama=='admini_mkuu'){
 let {data}=await db.from('waandishi').select('id').eq('jukumu','admini_mkuu');
-if(data&&data.length)return alert('Admini mkuu tayari yupo. Huwezi kujisajili kama admini.');
+if(data&&data.length)return alert('Admini tayari yupo. Chagua mwanachama au mkuu wa tawi.');
 }
-if(kama!='admini_mkuu'&&!sajiliTawi.value)return alert('Chagua tawi lako kwanza.');
-let {data,error}=await db.auth.signUp({email:sajiliEmail.value,password:sajiliPassword.value});
+let emailYaKuingia=kitambulisho(sajiliKitambulisho.value,njiaSajili);
+let {data,error}=await db.auth.signUp({email:emailYaKuingia,password:sajiliPassword.value});
 if(error)return alert(error.message);
-let uid=data.user.id, e=null;
-if(kama=='mwanachama'){
-let r=await db.from('watu').insert({user_id:uid,hali:'inasubiri',
+let uid=data.user.id;
+let r=await db.from('watu').insert({user_id:uid,
+hali:kama=='admini_mkuu'?'imeidhinishwa':'inasubiri',
 ukoo_id:ukoo?ukoo.id:null,tawi_id:sajiliTawi.value,
 majina_kamili:sajiliJina.value,jinsia:sajiliJinsia.value,
+namba_ya_simu:njiaSajili==='simu'?sajiliKitambulisho.value:null,
 baba_id:sajiliBaba.value||null,mama_id:sajiliMama.value||null});
-e=r.error;
-}else{
-let r=await db.from('waandishi').insert({user_id:uid,
-tawi_id:kama=='admini_mkuu'?null:sajiliTawi.value,
-jukumu:kama,hali:kama=='admini_mkuu'?'imeidhinishwa':'inasubiri',
-jina:sajiliJina.value,email:sajiliEmail.value});
-e=r.error;
+if(r.error)return alert(r.error.message);
+if(kama!=='mwanachama'){
+let r2=await db.from('waandishi').insert({user_id:uid,
+tawi_id:sajiliTawi.value,jukumu:kama,
+hali:kama=='admini_mkuu'?'imeidhinishwa':'inasubiri',
+jina:sajiliJina.value,email:emailYaKuingia});
+if(r2.error)return alert(r2.error.message);
 }
-if(e)return alert(e.message);
-alert(kama=='admini_mkuu'?'Umesajiliwa kama Admini mkuu. Ingia sasa.':
+alert(kama=='admini_mkuu'?'Umesajiliwa kama Admini. Ingia sasa.':
 'Umesajiliwa. Subiri kuidhinishwa, kisha ingia.');
-pakia();
+funguaAuth('ingia'); pakia();
 }
 async function ingia(){
-let {error}=await db.auth.signInWithPassword({email:ingiaEmail.value,password:ingiaPassword.value});
-if(error)return alert(error.message);
+let {error}=await db.auth.signInWithPassword({
+email:kitambulisho(ingiaKitambulisho.value,njiaIngia),
+password:ingiaPassword.value});
+if(error)return alert('Imeshindikana kuingia. Hakiki '+(njiaIngia==='email'?'email':'namba ya simu')+' na password yako.');
 pakia();
 }
 async function toka(){await db.auth.signOut(); amechagua=false; pakia();}
@@ -288,60 +345,4 @@ if(error)alert(error.message); pakia();
 }
 async function kataaMtu(id){
 if(!confirm('Umfute mtu huyu?'))return;
-let {error}=await db.from('watu').delete().eq('id',id);
-if(error)alert(error.message); pakia();
-}
-async function idhinishaMwandishi(id){
-let {error}=await db.from('waandishi').update({hali:'imeidhinishwa'}).eq('id',id);
-if(error)alert(error.message); pakia();
-}
-async function kataaMwandishi(id){
-if(!confirm('Umfute mwandishi huyu?'))return;
-let {error}=await db.from('waandishi').delete().eq('id',id);
-if(error)alert(error.message); pakia();
-}
-function jinaLa(id){let m=watuData.find(x=>x.id==id);return m?m.majina_kamili:'-';}
-function tawiLa(id){let t=matawiData.find(x=>x.id==id);return t?t.jina_la_tawi:'-';}
-function chora(m,njia=[]){
-if(njia.includes(m.id))return '';
-let watoto=watuData.filter(w=>w.hali=='imeidhinishwa'&&(w.baba_id==m.id||w.mama_id==m.id));
-return `<li><b>${m.majina_kamili}</b>${watoto.length?'<ul>'+watoto.map(w=>chora(w,[...njia,m.id])).join('')+'</ul>':''}</li>`;
-}
-function onyesha(){
-jinaUkoo.textContent='🌳 '+(ukoo?ukoo.jina:'Ukoo App');
-taarifaUkoo.textContent=ukoo?((ukoo.ulikotoka||'')+' '+(ukoo.historia||'')):'';
-mtumiaji.textContent=user?('Umeingia: '+user.email+(jukumu?' ('+jukumu.replace('_',' ')+')':'')):'';
-utambulisho.classList.toggle('ficha',!!user||amechagua);
-sandukuAuth.classList.toggle('ficha',!!user);
-sandukuSubiri.classList.toggle('ficha',!(user&&!jukumu));
-app.classList.toggle('ficha',!jukumu);
-sandukuUkoo.classList.toggle('ficha',jukumu!='admini_mkuu');
-sandukuMatawi.classList.toggle('ficha',jukumu!='admini_mkuu');
-sandukuOngeza.classList.toggle('ficha',!(jukumu=='admini_mkuu'||jukumu=='mwandishi'));
-sandukuIdhinisha.classList.toggle('ficha',!(jukumu=='admini_mkuu'||jukumu=='mwandishi'));
-let chaguoTawi='<option value="">Chagua tawi</option>'+matawiData.map(t=>`<option value="${t.id}">${t.jina_la_tawi}</option>`).join('');
-sajiliTawi.innerHTML=chaguoTawi; mtuTawi.innerHTML=chaguoTawi;
-let walioidhinishwa=watuData.filter(w=>w.hali=='imeidhinishwa');
-let baba='<option value="">Baba yake ni nani?</option>'+walioidhinishwa.filter(w=>w.jinsia=='Mume').map(w=>`<option value="${w.id}">${w.majina_kamili}</option>`).join('');
-let mama='<option value="">Mama yake ni nani?</option>'+walioidhinishwa.filter(w=>w.jinsia=='Mke').map(w=>`<option value="${w.id}">${w.majina_kamili}</option>`).join('');
-sajiliBaba.innerHTML=baba; mtuBaba.innerHTML=baba;
-sajiliMama.innerHTML=mama; mtuMama.innerHTML=mama;
-matawi.innerHTML=matawiData.map(t=>`<div class="card">${t.jina_la_tawi}</div>`).join('');
-let subiriWatu=watuData.filter(w=>w.hali=='inasubiri'&&(jukumu=='admini_mkuu'||w.tawi_id==tawiLangu));
-let subiriWaandishi=jukumu=='admini_mkuu'?waandishiData.filter(w=>w.hali=='inasubiri'):[];
-wanaosubiri.innerHTML=
-subiriWaandishi.map(w=>`<div class="card"><b>${w.jina||w.email}</b> anataka kuwa mwandishi wa ${tawiLa(w.tawi_id)}
-<button onclick="idhinishaMwandishi(${w.id})">Idhinisha</button>
-<button class="pili" onclick="kataaMwandishi(${w.id})">Kataa</button></div>`).join('')+
-subiriWatu.map(w=>`<div class="card"><b>${w.majina_kamili}</b><br>Tawi: ${tawiLa(w.tawi_id)}<br>Baba: ${jinaLa(w.baba_id)} | Mama: ${jinaLa(w.mama_id)}
-<button onclick="idhinishaMtu(${w.id})">Idhinisha</button>
-<button class="pili" onclick="kataaMtu(${w.id})">Kataa</button></div>`).join('')||
-'Hakuna anayesubiri.';
-watu.innerHTML=walioidhinishwa.map(w=>`<div class="card"><b>${w.majina_kamili}</b><br>Tawi: ${tawiLa(w.tawi_id)}<br>Baba: ${jinaLa(w.baba_id)} | Mama: ${jinaLa(w.mama_id)}</div>`).join('');
-let mizizi=walioidhinishwa.filter(w=>!w.baba_id&&!w.mama_id);
-mti.innerHTML=mizizi.length?'<ul>'+mizizi.map(m=>chora(m)).join('')+'</ul>':'Bado hakuna mtu.';
-badiliSajili();
-}
-pakia();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-</script></body></html>
+let {error}=await db.from('watu').delete().
