@@ -2,32 +2,109 @@
 <html lang="sw"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ukoo App</title>
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#6a1b9a">
-<link rel="icon" href="icon.png">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="icon" href="IMG-20270101-WA9788.jpg">
-<style>body{font-family:Arial;background:#f4f6f8;margin:0;padding:15px}
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f4f6f8;margin:0;padding:15px}
 .box{max-width:700px;margin:auto;background:#fff;padding:18px;border-radius:16px;margin-bottom:15px}
 h1,h2{color:#6a1b9a;text-align:center}
 input,select,textarea,button{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;border-radius:10px;border:1px solid #ccc;font-size:16px}
-button{background:#6a1b9a;color:#fff;border:0;font-weight:bold}
+button{background:#6a1b9a;color:#fff;border:0;font-weight:bold;cursor:pointer}
 button.pili{background:#eee;color:#6a1b9a}
+button.google{background:#fff;color:#222;border:1px solid #ccc}
 .card{background:#f3e5f5;padding:12px;margin:8px 0;border-radius:10px}
 ul{list-style:none;padding-left:18px;border-left:2px solid #ce93d8}
-.ficha{display:none}
+.ficha{display:none!important}
+/* Utangulizi */
+#utambulisho{position:fixed;inset:0;background:#fff;z-index:99;overflow-y:auto;padding:24px 20px;text-align:center}
+.logo{font-size:28px;font-weight:bold;color:#6a1b9a}
+.ukurasa{display:none;max-width:430px;margin:30px auto}
+.ukurasa.inaonekana{display:block}
+.pichaKubwa{font-size:110px;line-height:1.3}
+.ukurasa h1{font-size:28px;color:#222}
+.ukurasa p{color:#555;font-size:17px;line-height:1.5}
+.vidoti{margin:20px}
+.kidoti{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ddd;margin:3px}
+.kidoti.kimewashwa{background:#6a1b9a}
+.kitufeKikubwa{max-width:430px;margin:8px auto;display:block;padding:16px;border-radius:12px;font-size:17px}
+.kiungo{background:none;color:#6a1b9a;max-width:430px;margin:auto;display:block}
+.au{color:#888;margin:12px}
+.masharti{font-size:13px;color:#777;max-width:430px;margin:14px auto}
+.masharti a{color:#6a1b9a}
+#ukurasaMasharti{text-align:left;max-width:600px;margin:auto}
+#ukurasaMasharti a{color:#1565c0}
 </style></head><body>
+
+<!-- HATUA ZA UTANGULIZI -->
+<div id="utambulisho">
+<div class="logo">🌳 Ukoo App</div>
+
+<div id="kurasa">
+<div class="ukurasa inaonekana"><div class="pichaKubwa">🌳</div>
+<h1>Mti wa ukoo wako</h1><p>Waone babu, bibi, watoto na wajukuu wote mahali pamoja.</p></div>
+
+<div class="ukurasa"><div class="pichaKubwa">🏠</div>
+<h1>Matawi ya ukoo</h1><p>Jua kila nyumba ya ukoo, kiongozi wake na wanachama wake.</p></div>
+
+<div class="ukurasa"><div class="pichaKubwa">📸</div>
+<h1>Matukio na picha</h1><p>Hifadhi picha za harusi, mikutano na kumbukumbu za wazee milele.</p></div>
+
+<div class="ukurasa"><div class="pichaKubwa">🧭</div>
+<h1>Gundua asili ya ukoo wako na uwajue ndugu zako</h1>
+<p>Jua ukoo ulikotoka, matawi yake, na uhusiano wako na kila mwanaukoo.</p></div>
+
+<div class="vidoti" id="vidoti"></div>
+<button class="kitufeKikubwa" id="kitufeEndelea" onclick="ukurasaUnaofuata()">Endelea</button>
+<button class="kiungo" onclick="onyeshaChaguo('ingia')">Tayari ni mwanachama? Ingia</button>
+</div>
+
+<!-- KUCHAGUA KUINGIA -->
+<div id="chaguo" class="ficha">
+<div class="ukurasa inaonekana">
+<h1>Gundua<br>asili ya ukoo wako<br>na ndugu zako</h1>
+<button class="google kitufeKikubwa" onclick="ingiaGoogle()">G &nbsp; Endelea na Google</button>
+<div class="au">Au</div>
+<button class="kitufeKikubwa" onclick="funguaAuth('sajili')">Jisajili kwa email</button>
+<button class="kiungo" onclick="funguaAuth('ingia')">Tayari ni mwanachama? Ingia</button>
+<p class="masharti">Kwa kubonyeza Endelea au Jisajili, nakubali
+<a href="#" onclick="onyeshaMasharti();return false">Masharti ya Huduma</a> na
+<a href="#" onclick="onyeshaMasharti();return false">Sera ya Faragha</a></p>
+</div></div>
+
+<!-- MASHARTI NA SERA -->
+<div id="ukurasaMasharti" class="ficha">
+<button class="pili" onclick="rudiChaguo()">← Rudi</button>
+<h1>Sera ya Faragha</h1>
+<p><a href="#sehemu1">1. Taarifa tunazokusanya</a></p>
+<p><a href="#sehemu2">2. Tunazitumiaje</a></p>
+<p><a href="#sehemu3">3. Nani anaweza kuziona</a></p>
+<p><a href="#sehemu4">4. Kufuta akaunti yako</a></p>
+<h2 id="sehemu1">1. Taarifa tunazokusanya</h2>
+<p>Jina, email, namba ya simu, picha, tawi lako, na tarehe ya kuzaliwa ukiichagua kuiweka.</p>
+<h2 id="sehemu2">2. Tunazitumiaje</h2>
+<p>Kuonyesha mti wa ukoo na kurahisisha mawasiliano kati ya ndugu.</p>
+<h2 id="sehemu3">3. Nani anaweza kuziona</h2>
+<p>Wanaukoo waliothibitishwa tu. Hatutauza taarifa zako kwa mtu yeyote.</p>
+<h2 id="sehemu4">4. Kufuta akaunti yako</h2>
+<p>Unaweza kuomba akaunti na taarifa zako zifutwe wakati wowote.</p>
+</div>
+</div>
 
 <div class="box"><h1 id="jinaUkoo">🌳 Ukoo App</h1>
 <p id="taarifaUkoo" style="text-align:center"></p>
 <p id="mtumiaji" style="text-align:center;font-weight:bold"></p></div>
 
 <div class="box" id="sandukuAuth">
+<div id="sehemuIngia">
 <h2>Ingia</h2>
 <input id="ingiaEmail" type="email" placeholder="Email">
 <input id="ingiaPassword" type="password" placeholder="Password">
 <button onclick="ingia()">Ingia</button>
-<hr>
+<button class="pili" onclick="funguaAuth('sajili')">Sina akaunti, jisajili</button>
+</div>
+<div id="sehemuSajili" class="ficha">
 <h2>Jisajili</h2>
 <select id="sajiliKama" onchange="badiliSajili()">
 <option value="mwanachama">Mwanachama</option>
@@ -42,6 +119,8 @@ ul{list-style:none;padding-left:18px;border-left:2px solid #ce93d8}
 <input id="sajiliEmail" type="email" placeholder="Email">
 <input id="sajiliPassword" type="password" placeholder="Password (herufi 6 au zaidi)">
 <button onclick="jisajili()">Jisajili</button>
+<button class="pili" onclick="funguaAuth('ingia')">Tayari nina akaunti, ingia</button>
+</div>
 </div>
 
 <div class="box ficha" id="sandukuSubiri">
@@ -91,6 +170,32 @@ const db=supabase.createClient(
 );
 let ukoo=null,matawiData=[],watuData=[],waandishiData=[];
 let user=null,jukumu=null,tawiLangu=null;
+let ukurasaWaSasa=0, amechagua=false;
+const kurasaZote=document.querySelectorAll('#kurasa .ukurasa');
+kurasaZote.forEach((_,n)=>vidoti.innerHTML+='<span class="kidoti'+(n?'':' kimewashwa')+'"></span>');
+
+function ukurasaUnaofuata(){
+if(ukurasaWaSasa===kurasaZote.length-1)return onyeshaChaguo('sajili');
+kurasaZote[ukurasaWaSasa].classList.remove('inaonekana');
+ukurasaWaSasa++;
+kurasaZote[ukurasaWaSasa].classList.add('inaonekana');
+document.querySelectorAll('.kidoti').forEach((d,n)=>d.classList.toggle('kimewashwa',n===ukurasaWaSasa));
+if(ukurasaWaSasa===kurasaZote.length-1)kitufeEndelea.textContent='Jisajili bure';
+}
+function onyeshaChaguo(){kurasa.classList.add('ficha');ukurasaMasharti.classList.add('ficha');chaguo.classList.remove('ficha');}
+function onyeshaMasharti(){chaguo.classList.add('ficha');ukurasaMasharti.classList.remove('ficha');}
+function rudiChaguo(){onyeshaChaguo();}
+function funguaAuth(aina){
+amechagua=true;
+utambulisho.classList.add('ficha');
+sehemuIngia.classList.toggle('ficha',aina!=='ingia');
+sehemuSajili.classList.toggle('ficha',aina!=='sajili');
+}
+async function ingiaGoogle(){
+let {error}=await db.auth.signInWithOAuth({provider:'google',
+options:{redirectTo:location.href}});
+if(error)alert('Google bado haijawashwa Supabase: '+error.message);
+}
 
 async function pakia(){
 let a=await db.from('ukoo').select('*').order('id',{ascending:false}).limit(1);
@@ -152,7 +257,7 @@ let {error}=await db.auth.signInWithPassword({email:ingiaEmail.value,password:in
 if(error)return alert(error.message);
 pakia();
 }
-async function toka(){await db.auth.signOut(); pakia();}
+async function toka(){await db.auth.signOut(); amechagua=false; pakia();}
 async function badiliPassword(){
 if(passMpya.value.length<6)return alert('Password iwe herufi 6 au zaidi.');
 if(passMpya.value!=passRudia.value)return alert('Password hazilingani.');
@@ -206,6 +311,7 @@ function onyesha(){
 jinaUkoo.textContent='🌳 '+(ukoo?ukoo.jina:'Ukoo App');
 taarifaUkoo.textContent=ukoo?((ukoo.ulikotoka||'')+' '+(ukoo.historia||'')):'';
 mtumiaji.textContent=user?('Umeingia: '+user.email+(jukumu?' ('+jukumu.replace('_',' ')+')':'')):'';
+utambulisho.classList.toggle('ficha',!!user||amechagua);
 sandukuAuth.classList.toggle('ficha',!!user);
 sandukuSubiri.classList.toggle('ficha',!(user&&!jukumu));
 app.classList.toggle('ficha',!jukumu);
@@ -237,6 +343,5 @@ mti.innerHTML=mizizi.length?'<ul>'+mizizi.map(m=>chora(m)).join('')+'</ul>':'Bad
 badiliSajili();
 }
 pakia();
-
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script></body></html>
