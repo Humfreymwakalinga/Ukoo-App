@@ -413,3 +413,131 @@ namba_mpya:sawazishaNamba(nambaMpya.value),hali:'inasubiri'});
 if(r.error)return alert(r.error.message);
 alert('Ombi limetumwa. Admini au mkuu wa tawi lako akithibitisha, namba itabadilika.');
 nambaMpya.value=''; passwordThibitisha.value=''; pakia(
+  );}
+function jinaTawi(id){let t=matawiData.find(x=>x.id==id);return t?t.jina_la_tawi:'';}
+function jinaMtu(id){let m=watuData.find(x=>x.id==id);return m?m.majina_kamili:'';}
+function jazaChaguo(){
+let matawi='<option value="">Chagua tawi</option>'+matawiData.map(t=>'<option value="'+t.id+'">'+t.jina_la_tawi+'</option>').join('');
+sajiliTawi.innerHTML=matawi; mtuTawi.innerHTML=matawi;
+let wanaume='<option value="">Baba (kama yupo)</option>'+watuData.filter(m=>m.jinsia=='Mume').map(m=>'<option value="'+m.id+'">'+m.majina_kamili+'</option>').join('');
+let wanawake='<option value="">Mama (kama yupo)</option>'+watuData.filter(m=>m.jinsia=='Mke').map(m=>'<option value="'+m.id+'">'+m.majina_kamili+'</option>').join('');
+sajiliBaba.innerHTML=wanaume; mtuBaba.innerHTML=wanaume;
+sajiliMama.innerHTML=wanawake; mtuMama.innerHTML=wanawake;
+}
+function onyesha(){
+if(ukoo){jinaUkoo.textContent='🌳 '+ukoo.jina_la_ukoo;
+taarifaUkoo.textContent=(ukoo.ulikotoka?'Ulikotoka: '+ukoo.ulikotoka+' ':'')+(ukoo.historia||'');
+ukooJina.value=ukoo.jina_la_ukoo||''; ukooAsili.value=ukoo.ulikotoka||'';
+ukooHistoria.value=ukoo.historia||''; ukooSiri.value=ukoo.neno_la_siri||'';}
+jazaChaguo();
+let ameingia=!!user, ameidhinishwa=!!jukumu;
+utambulisho.classList.toggle('ficha',amechagua||ameingia);
+sandukuAuth.classList.toggle('ficha',ameingia);
+sandukuSubiri.classList.toggle('ficha',!(ameingia&&!ameidhinishwa));
+app.classList.toggle('ficha',!ameidhinishwa);
+mtumiaji.textContent=ameidhinishwa?((mimi?mimi.majina_kamili:user.email)+' • '+(jukumu=='admini_mkuu'?'Admini':jukumu=='mwandishi'?'Mkuu wa tawi':'Mwanachama')):'';
+let niAdmini=jukumu=='admini_mkuu', niMkuu=jukumu=='mwandishi';
+sandukuUkoo.classList.toggle('ficha',!niAdmini);
+sandukuMatawi.classList.toggle('ficha',!niAdmini);
+sandukuOngeza.classList.toggle('ficha',!(niAdmini||niMkuu));
+sandukuTukio.classList.toggle('ficha',!(niAdmini||niMkuu));
+sandukuIdhinisha.classList.toggle('ficha',!(niAdmini||niMkuu));
+sandukuArifa.classList.toggle('ficha',!(niAdmini||niMkuu));
+muhtasari.innerHTML='<div class="card">👥 Watu: '+watuData.filter(m=>m.hali=='imeidhinishwa').length+'<br>🏠 Matawi: '+matawiData.length+'<br>📸 Matukio: '+matukioData.length+'</div>';
+onyeshaWanaosubiri(niAdmini); onyeshaArifa(niAdmini);
+onyeshaMatawi(niAdmini); onyeshaWatu(niAdmini||niMkuu);
+onyeshaMti(); onyeshaMatukio(); onyeshaWasifu();
+  }
+  function onyeshaWanaosubiri(niAdmini){
+let orodha=watuData.filter(m=>m.hali=='inasubiri'&&(niAdmini||m.tawi_id==tawiLangu));
+wanaosubiri.innerHTML=orodha.length?orodha.map(m=>'<div class="card"><b>'+m.majina_kamili+'</b>'+umri(m.tarehe_ya_kuzaliwa)+'<br>'+(m.jinsia||'')+' • '+jinaTawi(m.tawi_id)+(m.namba_ya_simu?'<br>📱 '+m.namba_ya_simu:'')+'<button onclick="idhinishaMtu('+m.id+')">✅ Idhinisha</button><button class="pili" onclick="kataaMtu('+m.id+')">❌ Kataa</button></div>').join(''):'<p>Hakuna anayesubiri.</p>';
+}
+async function idhinishaMtu(id){
+let m=watuData.find(x=>x.id==id);
+let r=await db.from('watu').update({hali:'imeidhinishwa'}).eq('id',id);
+if(r.error)return alert(r.error.message);
+if(m&&m.user_id)await db.from('waandishi').update({hali:'imeidhinishwa'}).eq('user_id',m.user_id);
+alert('Ameidhinishwa'); pakia();
+}
+async function kataaMtu(id){
+if(!confirm('Una uhakika unamkataa mtu huyu?'))return;
+let m=watuData.find(x=>x.id==id);
+await db.from('watu').delete().eq('id',id);
+if(m&&m.user_id)await db.from('waandishi').delete().eq('user_id',m.user_id);
+pakia();
+}
+function onyeshaArifa(niAdmini){
+let orodha=arifaData.filter(a=>a.hali=='inasubiri'&&(niAdmini||a.tawi_id==tawiLangu));
+arifaOrodha.innerHTML=orodha.length?orodha.map(a=>'<div class="card">📱 <b>'+(a.jina||'')+'</b> anaomba kubadili namba<br>Ya zamani: '+(a.namba_ya_zamani||'hakuna')+'<br>Mpya: '+a.namba_mpya+'<button onclick="thibitishaNamba('+a.id+')">✅ Thibitisha</button><button class="pili" onclick="kataaArifa('+a.id+')">❌ Kataa</button></div>').join(''):'<p>Hakuna arifa.</p>';
+}
+async function thibitishaNamba(id){
+let a=arifaData.find(x=>x.id==id); if(!a)return;
+let r=await db.from('watu').update({namba_ya_simu:a.namba_mpya}).eq('user_id',a.user_id);
+if(r.error)return alert(r.error.message);
+await db.from('arifa').update({hali:'imeidhinishwa'}).eq('id',id);
+alert('Namba imebadilishwa'); pakia();
+}
+async function kataaArifa(id){await db.from('arifa').update({hali:'imekataliwa'}).eq('id',id); pakia();}
+function onyeshaMatawi(niAdmini){
+matawi.innerHTML=matawiData.map(t=>'<div class="card">🏠 <b>'+t.jina_la_tawi+'</b> • watu '+watuData.filter(m=>m.tawi_id==t.id&&m.hali=='imeidhinishwa').length+(niAdmini?'<button class="pili" onclick="futaTawi('+t.id+')">Futa tawi</button>':'')+'</div>').join('');
+}
+function onyeshaWatu(anawezaKufuta){
+let neno=(tafutaMtu.value||'').toLowerCase();
+let orodha=watuData.filter(m=>m.hali=='imeidhinishwa'&&m.majina_kamili.toLowerCase().includes(neno));
+watu.innerHTML=orodha.length?orodha.map(m=>'<div class="card"><b>'+m.majina_kamili+'</b>'+umri(m.tarehe_ya_kuzaliwa)+'<br>'+(m.jinsia||'')+(jinaTawi(m.tawi_id)?' • '+jinaTawi(m.tawi_id):'')+(m.namba_ya_simu?'<br>📱 '+m.namba_ya_simu:'')+(m.makazi?'<br>📍 '+m.makazi:'')+(m.baba_id?'<br>Baba: '+jinaMtu(m.baba_id):'')+(m.mama_id?'<br>Mama: '+jinaMtu(m.mama_id):'')+(anawezaKufuta?'<button class="pili" onclick="futaMtu('+m.id+')">Futa</button>':'')+'</div>').join(''):'<p>Hakuna mtu aliyepatikana.</p>';
+  }
+  function watotoWa(m){return watuData.filter(x=>x.hali=='imeidhinishwa'&&(x.baba_id==m.id||x.mama_id==m.id));}
+function tawiMti(m,kina,walioonekana){
+if(kina>10||walioonekana.includes(m.id))return '';
+walioonekana.push(m.id);
+let watoto=watotoWa(m);
+return '<li>'+(m.jinsia=='Mke'?'👩':'👨')+' <b>'+m.majina_kamili+'</b>'+umri(m.tarehe_ya_kuzaliwa)+(watoto.length?'<ul>'+watoto.map(w=>tawiMti(w,kina+1,walioonekana.slice())).join('')+'</ul>':'')+'</li>';
+}
+function onyeshaMti(){
+let wazee=watuData.filter(m=>m.hali=='imeidhinishwa'&&!m.baba_id&&!m.mama_id);
+mti.innerHTML=wazee.length?'<ul>'+wazee.map(m=>tawiMti(m,0,[])).join('')+'</ul>':'Bado hakuna watu.';
+}
+function onyeshaMatukio(){
+matukioOrodha.innerHTML=matukioData.length?matukioData.map(t=>'<div class="card">'+(t.picha_url?'<img src="'+t.picha_url+'">':'')+'<b>'+(t.kichwa||'')+'</b>'+(t.tarehe?'<br>📅 '+t.tarehe:'')+(t.maelezo?'<br>'+t.maelezo:'')+'</div>').join(''):'<p>Bado hakuna matukio.</p>';
+}
+function onyeshaWasifu(){
+wasifuWangu.innerHTML=mimi?'<div class="card"><b>'+mimi.majina_kamili+'</b>'+umri(mimi.tarehe_ya_kuzaliwa)+'<br>'+(mimi.jinsia||'')+(jinaTawi(mimi.tawi_id)?' • '+jinaTawi(mimi.tawi_id):'')+(mimi.namba_ya_simu?'<br>📱 '+mimi.namba_ya_simu:'')+(mimi.baba_id?'<br>Baba: '+jinaMtu(mimi.baba_id):'')+(mimi.mama_id?'<br>Mama: '+jinaMtu(mimi.mama_id):'')+'</div>':'<p>'+(user?user.email:'')+'</p>';
+}
+async function hifadhiUkoo(){
+let taarifa={jina_la_ukoo:ukooJina.value,ulikotoka:ukooAsili.value,historia:ukooHistoria.value,neno_la_siri:ukooSiri.value};
+let r=ukoo?await db.from('ukoo').update(taarifa).eq('id',ukoo.id):await db.from('ukoo').insert(taarifa);
+alert(r.error?r.error.message:'Taarifa za ukoo zimehifadhiwa'); pakia();
+}
+async function ongezaTawi(){
+if(!tawiJina.value.trim())return alert('Andika jina la tawi kwanza.');
+let r=await db.from('matawi').insert({jina_la_tawi:tawiJina.value,ukoo_id:ukoo?ukoo.id:null});
+if(r.error)return alert(r.error.message);
+tawiJina.value=''; pakia();
+}
+async function futaTawi(id){if(confirm('Una uhakika unafuta tawi hili?')){await db.from('matawi').delete().eq('id',id); pakia();}}
+async function ongezaMtu(){
+if(!mtuJina.value.trim())return alert('Andika majina kamili kwanza.');
+let r=await db.from('watu').insert({hali:'imeidhinishwa',ukoo_id:ukoo?ukoo.id:null,
+majina_kamili:mtuJina.value,jinsia:mtuJinsia.value||null,
+tarehe_ya_kuzaliwa:mtuKuzaliwa.value||null,
+namba_ya_simu:mtuSimu.value?sawazishaNamba(mtuSimu.value):null,
+makazi:mtuMakazi.value||null,tawi_id:mtuTawi.value||null,
+baba_id:mtuBaba.value||null,mama_id:mtuMama.value||null});
+if(r.error)return alert(r.error.message);
+alert('Mtu ameongezwa');
+mtuJina.value=''; mtuSimu.value=''; mtuMakazi.value=''; pakia();
+}
+async function futaMtu(id){if(confirm('Una uhakika unamfuta mtu huyu?')){await db.from('watu').delete().eq('id',id); pakia();}}
+async function wekaTukio(){
+if(!tukioKichwa.value.trim())return alert('Andika kichwa cha tukio kwanza.');
+let picha=null;
+if(tukioPicha.files[0]){
+picha=await new Promise(suluhisha=>{let s=new FileReader();s.onload=()=>suluhisha(s.result);s.readAsDataURL(tukioPicha.files[0]);});
+}
+let r=await db.from('matukio').insert({kichwa:tukioKichwa.value,tarehe:tukioTarehe.value||null,maelezo:tukioMaelezo.value||null,picha_url:picha,ukoo_id:ukoo?ukoo.id:null});
+if(r.error)return alert(r.error.message);
+alert('Tukio limewekwa');
+tukioKichwa.value=''; tukioMaelezo.value=''; tukioPicha.value=''; pakia();
+}
+pakia();
+</script></body></html>
