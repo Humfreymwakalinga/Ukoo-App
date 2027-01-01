@@ -834,4 +834,79 @@ mtotoMpyaJina.value='';
 pakia();
 }
 pakia();
+  let ukubwaMti=1;
+let vitufeMti=document.createElement('div');
+vitufeMti.style.cssText='display:flex;gap:8px;justify-content:center;margin:8px 0';
+vitufeMti.innerHTML='<button style="width:auto" onclick="badiliUkubwaMti(-0.15)">➖ Punguza</button>'+
+'<button style="width:auto" onclick="tazamaYoteMti()">🔍 Ona yote</button>'+
+'<button style="width:auto" onclick="badiliUkubwaMti(0.15)">➕ Kuza</button>';
+mti.parentNode.insertBefore(vitufeMti,mti);
+function badiliUkubwaMti(kiasi){
+ukubwaMti=Math.min(1.6,Math.max(0.25,ukubwaMti+kiasi));
+let ndani=document.getElementById('mtiNdani');
+if(ndani)ndani.style.zoom=ukubwaMti;
+}
+function tazamaYoteMti(){
+let ndani=document.getElementById('mtiNdani');
+if(!ndani)return;
+ndani.style.zoom=1;
+ukubwaMti=Math.min(1,Math.max(0.25,mti.clientWidth/ndani.scrollWidth));
+ndani.style.zoom=ukubwaMti;
+mti.scrollLeft=0;
+}
+function onyeshaMti(){
+let waliopo=watuData.filter(m=>m.hali=='imeidhinishwa');
+let anaWazazi=m=>waliopo.some(x=>x.id==m.baba_id)||waliopo.some(x=>x.id==m.mama_id);
+let mizizi=waliopo.filter(m=>{
+if(anaWazazi(m))return false;
+let wenzi=[...new Set(watotoWa(m).map(w=>w.baba_id==m.id?w.mama_id:w.baba_id).filter(Boolean))];
+return !wenzi.some(id=>{let mwenza=waliopo.find(x=>x.id==id);return mwenza&&anaWazazi(mwenza);});
+});
+let walioonyeshwa=new Set();
+let html='';
+mizizi.forEach(m=>{
+if(walioonyeshwa.has(m.id))return;
+walioonyeshwa.add(m.id);
+watotoWa(m).forEach(w=>{let mwenza=w.baba_id==m.id?w.mama_id:w.baba_id;if(mwenza)walioonyeshwa.add(mwenza);});
+html+=familiaYa(m,0)+'<div style="height:24px"></div>';
+});
+mti.innerHTML='<div id="mtiNdani" style="width:max-content;min-width:100%;zoom:'+ukubwaMti+'">'+
+(html||'Bado hakuna watu.')+'</div>';
+}
+pakia();
+  let sehemuHariri=document.createElement('div');
+sehemuHariri.innerHTML='<hr><h2>✏️ Rekebisha Taarifa za Mtu</h2>'+
+'<select id="haririMtu" onchange="jazaHariri()"></select>'+
+'<label>Tarehe ya kuzaliwa</label><input id="haririKuzaliwa" type="date">'+
+'<input id="haririMakazi" placeholder="Makazi, mfano Dar es Salaam">'+
+'<input id="haririKazi" placeholder="Kazi">'+
+'<button onclick="hifadhiHariri()">Hifadhi Marekebisho</button>';
+sandukuWazee.appendChild(sehemuHariri);
+let onyeshaKablaYaHariri=onyesha;
+onyesha=function(){
+onyeshaKablaYaHariri();
+let thamani=haririMtu.value;
+haririMtu.innerHTML='<option value="">Chagua mtu wa kurekebisha</option>'+
+watuData.filter(m=>m.hali=='imeidhinishwa').map(m=>'<option value="'+m.id+'">'+m.majina_kamili+'</option>').join('');
+haririMtu.value=thamani;
+};
+function jazaHariri(){
+let m=watuData.find(x=>x.id==haririMtu.value);
+if(!m)return;
+haririKuzaliwa.value=m.tarehe_ya_kuzaliwa||'';
+haririMakazi.value=m.makazi||'';
+haririKazi.value=m.kazi||'';
+}
+async function hifadhiHariri(){
+if(!haririMtu.value)return alert('Chagua mtu kwanza.');
+let r=await db.from('watu').update({
+tarehe_ya_kuzaliwa:haririKuzaliwa.value||null,
+makazi:haririMakazi.value.trim()||null,
+kazi:haririKazi.value.trim()||null
+}).eq('id',haririMtu.value);
+if(r.error)return alert(r.error.message);
+alert('Taarifa zimerekebishwa. Fungua Mti uone umri.');
+pakia();
+}
+pakia();
 </script></body></html>
