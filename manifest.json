@@ -1,6 +1,7 @@
 {
   "name": "Ukoo Wetu App",
   "short_name": "Ukoo Wetu",
+  "description": "Mti wa ukoo wa familia: babu, bibi, wazazi, watoto na vizazi vyote mahali pamoja.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
