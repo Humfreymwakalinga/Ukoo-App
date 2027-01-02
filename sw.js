@@ -1,1 +1,3 @@
-self.addEventListener('fetch', function(e) {});
+self.addEventListener('fetch', e => {
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+});
