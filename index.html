@@ -39,10 +39,10 @@ ul{list-style:none;padding-left:18px;border-left:2px solid #ce93d8}
 #menyuChini{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;z-index:50}
 #menyuChini button{flex:1;background:none;color:#777;border-radius:0;font-size:13px;padding:10px 2px;margin:0}
 #menyuChini button.imechaguliwa{color:#6a1b9a}
-</style></head><body>
+</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#6a1b9a"></head><body>
 
 <div id="utambulisho">
-<div class="logo">🌳 Ukoo App</div>
+<div class="logo">🌳 Ukoo Wetu App</div>
 <div id="kurasa">
 <div class="ukurasa inaonekana"><div class="pichaKubwa">🌳</div>
 <h1>Mti wa ukoo wako</h1><p>Waone babu, bibi, watoto na wajukuu wote mahali pamoja.</p></div>
@@ -967,4 +967,5 @@ alert(m.majina_kamili+
 (m.kazi?'\nKazi: '+m.kazi:''));
 }
 pakia();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
